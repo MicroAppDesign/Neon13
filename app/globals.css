@@ -1,0 +1,429 @@
+@import 'tailwindcss';
+
+/* ── Custom Properties ── */
+:root {
+  --neon: #00ff41;
+  --neon-dim: #00cc33;
+  --neon-dark: #003311;
+  --neon-glow: rgba(0, 255, 65, 0.6);
+  --neon-glow-soft: rgba(0, 255, 65, 0.15);
+  --bg: #020a02;
+  --card-bg: rgba(2, 12, 2, 0.72);
+  --font: 'Courier New', Courier, monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--neon);
+  font-family: var(--font);
+}
+
+/* ══════════════════════════════════════════
+   BACKGROUND — animated grid + radial glow
+══════════════════════════════════════════ */
+.bg-scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 0%,   rgba(0,255,65,0.07) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 40% at 80% 100%,  rgba(0,180,40,0.05) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 30% at 10% 80%,   rgba(0,255,65,0.04) 0%, transparent 50%),
+    #020a02;
+}
+
+/* Perspective grid floor */
+.bg-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0,255,65,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,65,0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(ellipse 100% 100% at 50% 50%, black 30%, transparent 80%);
+}
+
+/* ══════════════════════════════════════════
+   CRT OVERLAY
+══════════════════════════════════════════ */
+.crt-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.15) 2px,
+      rgba(0,0,0,0.15) 4px
+    );
+}
+
+/* moving beam */
+.crt-overlay::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0;
+  height: 200px;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgba(0,255,65,0.025) 50%,
+    transparent
+  );
+  animation: beam 10s linear infinite;
+}
+
+@keyframes beam {
+  from { top: -200px; }
+  to   { top: 100vh; }
+}
+
+/* ══════════════════════════════════════════
+   CARD
+══════════════════════════════════════════ */
+.terminal-card {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 480px;
+  height: calc(100dvh - 32px);
+  max-height: 820px;
+  display: flex;
+  flex-direction: column;
+  background: var(--card-bg);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(0,255,65,0.3);
+  border-radius: 16px;
+  overflow: hidden;
+  animation: card-breathe 4s ease-in-out infinite;
+}
+
+@keyframes card-breathe {
+  0%, 100% {
+    box-shadow:
+      0 0 0 1px rgba(0,255,65,0.08),
+      0 0 40px rgba(0,255,65,0.12),
+      0 0 80px rgba(0,255,65,0.06),
+      0 32px 64px rgba(0,0,0,0.8),
+      inset 0 1px 0 rgba(0,255,65,0.15),
+      inset 0 -1px 0 rgba(0,255,65,0.05);
+  }
+  50% {
+    box-shadow:
+      0 0 0 1px rgba(0,255,65,0.15),
+      0 0 60px rgba(0,255,65,0.2),
+      0 0 120px rgba(0,255,65,0.1),
+      0 32px 64px rgba(0,0,0,0.8),
+      inset 0 1px 0 rgba(0,255,65,0.2),
+      inset 0 -1px 0 rgba(0,255,65,0.08);
+  }
+}
+
+/* tablet */
+@media (min-width: 768px) {
+  .terminal-card {
+    max-width: 720px;
+    height: calc(100dvh - 48px);
+    max-height: 900px;
+  }
+}
+
+/* desktop */
+@media (min-width: 1024px) {
+  .terminal-card {
+    max-width: 960px;
+    height: calc(100dvh - 64px);
+    max-height: 960px;
+  }
+  .msg-row        { font-size: 13px; }
+  .msg-time       { font-size: 11px; min-width: 80px; }
+  .input-field    { font-size: 15px; }
+  .manifesto-text { font-size: 14px; }
+}
+
+/* wide desktop */
+@media (min-width: 1440px) {
+  .terminal-card {
+    max-width: 1100px;
+    height: calc(100dvh - 80px);
+  }
+}
+
+/* ── Card Header ── */
+.card-header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: rgba(0,255,65,0.04);
+  border-bottom: 1px solid rgba(0,255,65,0.12);
+  backdrop-filter: blur(8px);
+}
+
+.card-header .dots { display: flex; gap: 6px; }
+.card-header .dot  { width: 11px; height: 11px; border-radius: 50%; }
+.dot-red    { background: #ff5f57; box-shadow: 0 0 6px rgba(255,95,87,0.8); }
+.dot-yellow { background: #febc2e; box-shadow: 0 0 6px rgba(254,188,46,0.8); }
+.dot-green  { background: #28c840; box-shadow: 0 0 6px rgba(40,200,64,0.8); }
+
+.card-title {
+  flex: 1;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.25em;
+  color: rgba(0,255,65,0.7);
+  text-transform: uppercase;
+  animation: title-glow 3s ease-in-out infinite;
+}
+
+@keyframes title-glow {
+  0%,100% { text-shadow: 0 0 6px rgba(0,255,65,0.4); color: rgba(0,255,65,0.7); }
+  50%      { text-shadow: 0 0 12px rgba(0,255,65,0.8), 0 0 24px rgba(0,255,65,0.3); color: rgba(0,255,65,0.95); }
+}
+
+.card-status {
+  font-size: 9px;
+  color: rgba(0,255,65,0.4);
+  letter-spacing: 0.1em;
+}
+
+/* ── Status Bar ── */
+.status-bar {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 16px;
+  background: rgba(0,255,65,0.02);
+  border-bottom: 1px solid rgba(0,255,65,0.07);
+  font-size: 9px;
+  color: rgba(0,255,65,0.4);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.status-dot {
+  display: inline-block;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--neon);
+  margin-right: 5px;
+  animation: blink-dot 1.5s ease-in-out infinite;
+}
+
+@keyframes blink-dot {
+  0%,100% { opacity: 1; box-shadow: 0 0 4px var(--neon); }
+  50%      { opacity: 0.3; box-shadow: none; }
+}
+
+/* ── Message Area ── */
+.message-area {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* ── Message Row ── */
+.msg-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  padding: 2px 6px;
+  border-radius: 4px;
+  transition: background 0.15s;
+}
+.msg-row:hover { background: rgba(0,255,65,0.04); }
+
+.msg-time {
+  flex-shrink: 0;
+  color: rgba(0,255,65,0.3);
+  font-size: 10px;
+  min-width: 72px;
+  padding-top: 1px;
+}
+
+.msg-user {
+  flex-shrink: 0;
+  font-weight: 700;
+  margin-right: 8px;
+  padding-top: 1px;
+  color: var(--neon);
+  text-shadow: 0 0 6px rgba(0,255,65,0.5);
+}
+.msg-user.sys { color: #ff4444; text-shadow: 0 0 6px rgba(255,68,68,0.6); }
+
+.msg-text {
+  color: rgba(0,255,65,0.85);
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+.msg-text.sys { color: #ff6666; font-weight: 600; }
+
+/* ── Input Area ── */
+.input-area {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px 14px;
+  background: rgba(0,20,0,0.5);
+  border-top: 1px solid rgba(0,255,65,0.15);
+  backdrop-filter: blur(12px);
+}
+
+.input-prompt {
+  color: var(--neon);
+  font-size: 16px;
+  font-weight: 700;
+  animation: prompt-pulse 1s ease-in-out infinite;
+  text-shadow: 0 0 8px var(--neon);
+  user-select: none;
+}
+
+@keyframes prompt-pulse {
+  0%,100% { text-shadow: 0 0 6px var(--neon), 0 0 12px rgba(0,255,65,0.4); opacity: 1; }
+  50%      { text-shadow: 0 0 14px var(--neon), 0 0 28px rgba(0,255,65,0.6); opacity: 0.8; }
+}
+
+.input-field {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--neon);
+  font-family: var(--font);
+  font-size: 14px;
+  caret-color: var(--neon);
+}
+
+.input-field::selection {
+  background: var(--neon);
+  color: #000;
+}
+
+.input-field::placeholder {
+  color: rgba(0, 255, 65, 0.2);
+  font-style: italic;
+}
+
+/* ══════════════════════════════════════════
+   MANIFESTO SCREEN
+══════════════════════════════════════════ */
+.manifesto-text {
+  color: var(--neon);
+  font-size: 13px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  text-shadow: 0 0 8px rgba(0,255,65,0.5);
+}
+
+.manifesto-cta {
+  margin-top: 24px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-align: center;
+  color: var(--neon);
+  animation: shimmer 2s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0%,100% {
+    text-shadow: 0 0 6px var(--neon), 0 0 14px rgba(0,255,65,0.4);
+    color: var(--neon);
+  }
+  33% {
+    text-shadow: 0 0 10px #39ff14, 0 0 24px rgba(57,255,20,0.5);
+    color: #39ff14;
+  }
+  66% {
+    text-shadow: 0 0 8px #ccff00, 0 0 18px rgba(204,255,0,0.4);
+    color: #ccff00;
+  }
+}
+
+/* ══════════════════════════════════════════
+   SCROLLBAR
+══════════════════════════════════════════ */
+.message-area::-webkit-scrollbar       { width: 4px; }
+.message-area::-webkit-scrollbar-track { background: transparent; }
+.message-area::-webkit-scrollbar-thumb {
+  background: rgba(0,255,65,0.2);
+  border-radius: 2px;
+}
+.message-area::-webkit-scrollbar-thumb:hover {
+  background: rgba(0,255,65,0.5);
+  box-shadow: 0 0 6px var(--neon);
+}
+
+/* ══════════════════════════════════════════
+   FLICKER — body level
+══════════════════════════════════════════ */
+@keyframes flicker {
+  0%,100% { opacity: 1; }
+  92%      { opacity: 1; }
+  93%      { opacity: 0.85; }
+  94%      { opacity: 1; }
+  96%      { opacity: 0.9; }
+  97%      { opacity: 1; }
+}
+
+body { animation: flicker 8s infinite; }
+
+/* ══════════════════════════════════════════
+   MANIFESTO — Truth Splash Animations
+══════════════════════════════════════════ */
+
+@keyframes truth-appear {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.manifesto-btn {
+  background: transparent;
+  border: 1px solid rgba(0,255,65,0.35);
+  border-radius: 6px;
+  color: var(--neon);
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  padding: 9px 22px;
+  cursor: pointer;
+  text-transform: uppercase;
+  text-shadow: 0 0 8px var(--neon);
+  box-shadow: 0 0 12px rgba(0,255,65,0.15);
+  transition: background 0.2s, box-shadow 0.2s;
+}
+
+.manifesto-btn:hover {
+  background: rgba(0,255,65,0.08);
+  box-shadow: 0 0 24px rgba(0,255,65,0.35);
+}
+
+.manifesto-btn:active {
+  background: rgba(0,255,65,0.15);
+}
